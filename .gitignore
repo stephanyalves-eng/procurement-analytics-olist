@@ -227,3 +227,6 @@ kaggle.json
 .venv/
 .vscode/
 .ipynb_checkpoints/
+
+# Power BI generated project (open locally, not distributed)
+dashboard/powerbi/pbip/

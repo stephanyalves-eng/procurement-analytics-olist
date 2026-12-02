@@ -1,0 +1,75 @@
+category,label,spend_brl,spend_share,n_sellers,top1_share,hhi,concentration_level,material,single_source_risk,at_risk
+watches_gifts,Watches gifts,1194824.970000,0.090033,98,0.168286,930.889388,low,true,false,false
+cool_stuff,Cool stuff,619724.390000,0.046698,260,0.218506,661.073281,low,true,false,false
+garden_tools,Garden tools,479650.060000,0.036143,235,0.214913,722.959233,low,true,false,false
+cine_photo,Cine photo,6933.460000,0.000522,14,0.254991,1531.528952,moderate,false,false,false
+diapers_and_hygiene,Diapers and hygiene,1403.890000,0.000106,6,0.362564,2736.218279,high,false,false,false
+home_appliances_2,Home appliances 2,110649.740000,0.008338,46,0.346508,1464.600623,low,false,false,false
+flowers,Flowers,1110.040000,0.000084,3,0.513315,4755.090266,high,false,true,false
+music,Music,6034.350000,0.000455,19,0.218085,1472.212871,low,false,false,false
+market_place,Market place,26982.280000,0.002033,55,0.123366,694.554448,low,false,false,false
+toys,Toys,475702.040000,0.035845,248,0.166758,402.908179,low,true,false,false
+tablets_printing_image,Tablets printing image,7528.410000,0.000567,6,0.663327,4774.556541,high,false,true,false
+kitchen_portables_and_food_preparers,Kitchen portables and food preparers,3933.630000,0.000296,5,0.777145,6248.306529,high,false,true,false
+home_comfort_2,Home comfort 2,760.270000,0.000057,4,0.441159,3913.290176,high,false,false,false
+furniture_living_room,Furniture living room,68638.560000,0.005172,55,0.267775,1182.263562,low,false,false,false
+arts_and_craftmanship,Arts and craftmanship,1814.010000,0.000137,13,0.362699,2013.326703,moderate,false,false,false
+furniture_mattress_and_upholstery,Furniture mattress and upholstery,4368.080000,0.000329,5,0.425816,2812.007282,high,false,false,false
+small_appliances_home_oven_and_coffee,Small appliances home oven and coffee,47445.710000,0.003575,15,0.531610,3845.959540,high,false,true,false
+baby,Baby,408941.030000,0.030815,239,0.182202,510.808836,low,true,false,false
+perfumery,Perfumery,391770.210000,0.029521,172,0.171751,807.828011,low,true,false,false
+audio,Audio,50511.610000,0.003806,36,0.367473,1922.578282,moderate,false,false,false
+construction_tools_lights,Construction tools lights,40002.000000,0.003014,36,0.417119,2360.374954,moderate,false,false,false
+luggage_accessories,Luggage accessories,140111.380000,0.010558,73,0.217518,920.873386,low,true,false,false
+books_technical,Books technical,18829.060000,0.001419,25,0.292083,1396.136510,low,false,false,false
+construction_tools_construction,Construction tools construction,144550.190000,0.010892,127,0.179183,626.086318,low,true,false,false
+food_drink,Food drink,15119.480000,0.001139,33,0.304760,1389.660281,low,false,false,false
+signaling_and_security,Signaling and security,21509.230000,0.001621,46,0.156007,683.169799,low,false,false,false
+industry_commerce_and_business,Industry commerce and business,39310.010000,0.002962,28,0.250903,1099.096783,low,false,false,false
+books_imported,Books imported,4639.850000,0.000350,7,0.440747,2874.957677,high,false,false,false
+furniture_bedroom,Furniture bedroom,20028.780000,0.001509,23,0.260355,1339.877273,low,false,false,false
+home_appliances,Home appliances,80001.240000,0.006028,48,0.445883,2343.138454,moderate,false,false,false
+stationery,Stationery,229593.840000,0.017300,173,0.347256,1341.968537,low,true,false,false
+bed_bath_table,Bed bath table,1035485.070000,0.078026,194,0.159416,600.866437,low,true,false,false
+art,Art,24167.640000,0.001821,35,0.447032,2769.036264,high,false,false,false
+fashion_male_clothing,Fashion male clothing,10723.920000,0.000808,13,0.338519,2008.987258,moderate,false,false,false
+pc_gamer,Pc gamer,1306.950000,0.000098,2,0.502697,5000.145489,high,false,true,false
+air_conditioning,Air conditioning,53016.070000,0.003995,51,0.167875,683.310817,low,false,false,false
+christmas_supplies,Christmas supplies,8787.830000,0.000662,17,0.284120,1739.456451,moderate,false,false,false
+home_construction,Home construction,83010.120000,0.006255,68,0.167684,681.802259,low,false,false,false
+consoles_games,Consoles games,151045.010000,0.011382,81,0.236028,862.625581,low,true,false,false
+fashio_female_clothing,Fashio female clothing,2748.740000,0.000207,11,0.205076,1482.002708,low,false,false,false
+construction_tools_safety,Construction tools safety,39589.020000,0.002983,34,0.330881,1788.066131,moderate,false,false,false
+security_and_services,Security and services,283.290000,0.000021,2,0.647005,5432.208436,high,false,true,false
+fashion_childrens_clothes,Fashion childrens clothes,569.850000,0.000043,4,0.386067,3007.911352,high,false,false,false
+food,Food,29163.610000,0.002198,57,0.170575,903.633475,low,false,false,false
+kitchen_dining_laundry_garden_furniture,Kitchen dining laundry garden furniture,45925.370000,0.003461,51,0.155208,610.133667,low,false,false,false
+fashion_shoes,Fashion shoes,23322.890000,0.001757,13,0.397240,3268.839824,high,false,false,false
+fashion_bags_accessories,Fashion bags accessories,151238.550000,0.011396,98,0.119525,500.099964,low,true,false,false
+costruction_tools_garden,Costruction tools garden,25552.180000,0.001925,32,0.304866,1476.350474,low,false,false,false
+cds_dvds_musicals,Cds dvds musicals,730.000000,0.000055,1,1.000000,10000.000000,high,false,true,false
+sports_leisure,Sports leisure,977728.770000,0.073674,474,0.054885,151.174561,low,true,false,false
+books_general_interest,Books general interest,45502.790000,0.003429,53,0.386600,1949.126805,moderate,false,false,false
+costruction_tools_tools,Costruction tools tools,15903.950000,0.001198,24,0.257609,1608.908810,moderate,false,false,false
+housewares,Housewares,625538.730000,0.047136,462,0.049308,127.246773,low,true,false,false
+fixed_telephony,Fixed telephony,57119.330000,0.004304,48,0.418422,2031.161927,moderate,false,false,false
+telephony,Telephony,322082.460000,0.024270,146,0.173571,574.601810,low,true,false,false
+home_confort,Home confort,58572.040000,0.004414,20,0.452007,3826.914977,high,false,false,false
+drinks,Drinks,22378.710000,0.001686,36,0.349635,1665.446929,moderate,false,false,false
+fashion_sport,Fashion sport,2119.510000,0.000160,10,0.409906,2294.581904,moderate,false,false,false
+auto,Auto,585177.480000,0.044094,370,0.110307,285.786043,low,true,false,false
+pet_shop,Pet shop,213076.950000,0.016056,135,0.085714,327.286245,low,true,false,false
+small_appliances,Small appliances,187907.260000,0.014159,101,0.194027,679.810626,low,true,false,false
+agro_industry_and_commerce,Agro industry and commerce,72530.470000,0.005465,34,0.435325,2282.587486,moderate,false,false,false
+party_supplies,Party supplies,4485.180000,0.000338,12,0.499289,2957.096288,high,false,false,false
+dvds_blu_ray,Dvds blu ray,4559.490000,0.000344,10,0.311438,1994.817415,moderate,false,false,false
+furniture_decor,Furniture decor,721584.270000,0.054373,356,0.154563,407.268581,low,true,false,false
+health_beauty,Health beauty,1251145.540000,0.094276,485,0.063370,237.258034,low,true,false,false
+electronics,Electronics,156971.550000,0.011828,146,0.090323,318.777390,low,true,false,false
+office_furniture,Office furniture,272279.820000,0.020517,34,0.635228,4283.666015,high,true,true,true
+computers,Computers,222963.130000,0.016801,9,0.748428,5796.409842,high,true,true,true
+musical_instruments,Musical instruments,187788.440000,0.014150,68,0.203238,913.067157,low,true,false,false
+fashion_underwear_beach,Fashion underwear beach,9541.550000,0.000719,9,0.443848,3077.106460,high,false,false,false
+computers_accessories,Computers accessories,902922.700000,0.068037,284,0.058983,226.703638,low,true,false,false
+la_cuisine,La cuisine,2054.990000,0.000155,2,0.941610,8900.395287,high,false,true,false
+unknown,Unknown,,,,,,n/a,false,false,false
