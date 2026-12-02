@@ -1,0 +1,143 @@
+# Olist Supplier Lens: Power BI semantic model specification.
+#
+# Source of the generated Power Query scripts (build_powerquery.py) and TMDL (build_tmdl.py).
+# Every table loads one CSV written by `python scripts/export_dashboard.py` into dashboard/data,
+# except Date, built in Power Query. Same generator set as the P1 and P4 reports (SDL standard
+# layout); only the tables, measures and pages change.
+#
+# Star schema: dimensions Date (month grain), Seller, Category; fact SellerMonth (seller x month).
+# Pareto, DelayMatrix and GapAxis are standalone helper tables; the weight parameters are disconnected. All relationships many-to-one, single direction.
+model:
+  name: Olist Supplier Lens
+  culture: en-US
+  data_root_parameter: DataRoot      # absolute path of dashboard/data
+  measures_table: _Measures
+  synthetic_notice: "Public Olist Brazilian e-commerce data, Jan 2017 to Aug 2018."
+
+tables:
+  - name: Date
+    kind: dimension
+    custom: date_months
+    mark_as_date_table: Month
+    columns:
+      - {name: Month,        type: date, key: true, derived: true}
+      - {name: Year,         type: int,  derived: true}
+      - {name: Month Number, type: int,  derived: true}
+      - {name: Year-Month,   type: text, derived: true}
+
+  - name: Category
+    kind: dimension
+    file: dim_category
+    columns:
+      - {source: category,            name: Category Code,       type: text, key: true, hidden: true}
+      - {source: label,               name: Category,            type: text}
+      - {source: spend_brl,           name: Category Spend BRL,  type: decimal}
+      - {source: spend_share,         name: Category Spend Share, type: decimal}
+      - {source: n_sellers,           name: Category Sellers,    type: int}
+      - {source: top1_share,          name: Top Seller Share,    type: decimal}
+      - {source: hhi,                 name: HHI,                 type: decimal}
+      - {source: concentration_level, name: Concentration Level, type: text}
+      - {source: material,            name: Material,            type: bool}
+      - {source: single_source_risk,  name: Single Source Risk,  type: bool}
+      - {source: at_risk,             name: At Risk,             type: bool}
+
+  - name: Seller
+    kind: dimension
+    file: dim_seller
+    columns:
+      - {source: seller_id,              name: Seller Id,            type: text, key: true}
+      - {source: seller_short,           name: Seller,               type: text}
+      - {source: seller_state,           name: Seller State,         type: text}
+      - {source: category,               name: Category Code,        type: text, hidden: true}
+      - {source: eligible,               name: Scored,               type: bool}
+      - {source: n_orders,               name: Orders Window,      type: int}
+      - {source: spend_brl,              name: Spend BRL,            type: decimal}
+      - {source: dispatch_on_time_rate,  name: Dispatch On Time Rate, type: decimal}
+      - {source: dispatch_lead_p90_days, name: Lead Time P90 Days,   type: decimal}
+      - {source: review_bayes,           name: Review Bayes,         type: decimal}
+      - {source: freight_ratio,          name: Freight Ratio,        type: decimal}
+      - {source: cancel_rate,            name: Cancel Rate,          type: decimal}
+      - {source: score_default,          name: Score,                type: decimal}
+      - {source: tier,                   name: Tier,                 type: text}
+      - {source: action_quadrant,        name: Action Quadrant,      type: text}
+      - {source: priority,               name: Priority,             type: bool}
+      - {source: action_group,           name: Action Group,         type: text, sort_by: Action Group Order}
+      - {source: action_group_order,     name: Action Group Order,   type: int, hidden: true}
+      - {source: main_driver_label,      name: Main Gap,             type: text}
+      - {source: spend_pct,              name: Spend Percentile,     type: decimal}
+      - {source: pct_dispatch_on_time,   name: Pct Dispatch,         type: decimal, hidden: true}
+      - {source: pct_review_bayes,       name: Pct Review,           type: decimal, hidden: true}
+      - {source: pct_freight_ratio,      name: Pct Freight,          type: decimal, hidden: true}
+      - {source: pct_lead_p90,           name: Pct Lead Time,        type: decimal, hidden: true}
+      - {source: pct_cancel,             name: Pct Cancel,           type: decimal, hidden: true}
+      - {source: pct_negative_reviews,   name: Pct Negative,         type: decimal, hidden: true}
+      - {source: score_band,             name: Score Band,           type: text, sort_by: Score Band Order}
+      - {source: score_band_order,       name: Score Band Order,     type: int, hidden: true}
+
+  - name: SellerMonth
+    kind: fact
+    file: fact_seller_month
+    grain: seller x month
+    columns:
+      - {source: seller_id,        name: Seller Id,        type: text, hidden: true}
+      - {source: month,            name: Month,            type: date, hidden: true}
+      - {source: n_orders,         name: Orders,           type: int}
+      - {source: spend_brl,        name: Item Spend BRL,   type: decimal}
+      - {source: freight_brl,      name: Freight BRL,      type: decimal}
+      - {source: dispatch_obs,     name: Dispatch Obs,     type: int}
+      - {source: dispatch_on_time, name: Dispatched On Time, type: decimal}
+      - {source: customer_obs,     name: Customer Obs,     type: int}
+      - {source: customer_on_time, name: Delivered On Time, type: decimal}
+      - {source: review_n,         name: Reviews,          type: int}
+      - {source: review_points,    name: Review Points,    type: decimal}
+      - {source: cancelled_orders, name: Cancelled Orders, type: decimal}
+
+  - name: Pareto
+    kind: helper
+    file: pareto
+    grain: seller percentile (1 to 100)
+    columns:
+      - {source: seller_pct,      name: Share of Sellers,  type: decimal, format: "0%"}
+      - {source: cum_spend_share, name: Cumulative Spend Share, type: decimal, format: "0%"}
+      - {source: sellers,         name: Sellers Counted,   type: int}
+
+  - name: DelayMatrix
+    kind: helper
+    file: delay_matrix
+    grain: seller dispatch status x customer outcome (order level, notebook 03)
+    columns:
+      - {source: seller_dispatch, name: Seller Dispatch, type: text, sort_by: Seller Order}
+      - {source: seller_order,    name: Seller Order,    type: int, hidden: true}
+      - {source: outcome,         name: Customer Outcome, type: text, sort_by: Outcome Order}
+      - {source: outcome_order,   name: Outcome Order,   type: int, hidden: true}
+      - {source: share,           name: Share of Orders, type: decimal, format: "0.0%"}
+
+  - name: GapAxis
+    kind: helper
+    file: gap_axis
+    grain: one scorecard metric (axis of the main-gap chart, disconnected)
+    columns:
+      - {source: gap,       name: Gap,       type: text, sort_by: Gap Order}
+      - {source: gap_order, name: Gap Order, type: int, hidden: true}
+
+# What-if weights: one disconnected calculated table per scorecard metric (0 to 100 in steps of 5),
+# shown as single-value sliders on the Score Weights page. Each has a "<name> Value" measure in measures.dax
+# that reads the slider (default = the pipeline weight) and returns a fraction.
+parameters:
+  - {name: Dispatch Weight, default: 35}
+  - {name: Review Weight,   default: 30}
+  - {name: Freight Weight,  default: 15}
+  - {name: Lead Time Weight, default: 10}
+  - {name: Cancel Weight,   default: 5}
+  - {name: Negative Review Weight, default: 5}
+
+# from (many side) -> to (one side). All single-direction, many-to-one.
+relationships:
+  - {from: SellerMonth.Seller Id, to: Seller.Seller Id}
+  - {from: SellerMonth.Month,     to: Date.Month}
+  - {from: Seller.Category Code,  to: Category.Category Code}
+
+hierarchies:
+  - {table: Date, name: Calendar, levels: [Year, Year-Month]}
+
+excluded_sources: [scorecard_base, scorecard_parameters]

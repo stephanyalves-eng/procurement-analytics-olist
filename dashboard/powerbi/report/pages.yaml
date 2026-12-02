@@ -1,0 +1,141 @@
+# Olist Supplier Lens: report page and visual specification. Source of the generated report pages.
+#
+# build_pages.py turns this file into the PBIR pages in pbip/OlistSupplierLens.Report; the Home
+# page comes from build_chrome.py. Same frame as the P1 and P4 reports (LAYOUT_STANDARD.md):
+#   title band y 0-56 | navigation y 58-88 | slicers y 100-158 | KPI row y 164-242
+#   primary y 252-456 | secondary y 468-684 | footer y 692-716
+# Extra keys the generator understands: top_n and order_by (top-N filter and sorting),
+# visual_filter ("Measure = value"), sort_column, tooltip_measures, zero_baseline: false.
+# A second column on a line or scatter chart is its series (legend).
+canvas: {width: 1280, height: 720}
+footer_text: "Public Olist Brazilian e-commerce data (Kaggle, CC BY-NC-SA 4.0), Jan 2017 to Aug 2018. Sellers are read as suppliers and item price as spend. Definitions: see the Methodology page."
+
+pages:
+  - id: spend
+    title: Spend & Concentration
+    question: Where does the money go, and where does it depend on one seller?
+    decisions: [Pick the categories where a second source matters]
+    visuals:
+      - {id: title, type: textbox, text: Spend & Concentration, pos: [0, 0, 1280, 56]}
+      - {id: status, type: card, title: Data status, measures: [Data Status], pos: [968, 58, 292, 30], alt: Data status line with the period and the number of sellers}
+      - {id: f_year, type: slicer, title: Year, columns: ["Date[Year]"], mode: dropdown, pos: [20, 100, 240, 58], alt: Year slicer}
+      - {id: f_category, type: slicer, title: Category, columns: ["Category[Category]"], mode: dropdown, pos: [272, 100, 240, 58], alt: Product category slicer}
+      - {id: f_state, type: slicer, title: Seller state, columns: ["Seller[Seller State]"], mode: dropdown, pos: [524, 100, 240, 58], alt: Seller state slicer}
+      - {id: f_level, type: slicer, title: Concentration level, columns: ["Category[Concentration Level]"], mode: dropdown, pos: [776, 100, 240, 58], alt: Category concentration level slicer}
+      - {id: k_spend, type: card, title: Item spend (BRL), measures: [Spend], pos: [20, 164, 238, 78], alt: Total item spend in reais}
+      - {id: k_orders, type: card, title: Orders, measures: [Orders], pos: [270, 164, 238, 78], alt: Number of seller orders}
+      - {id: k_sellers, type: card, title: Active sellers, measures: [Active Sellers], pos: [520, 164, 238, 78], alt: Number of sellers with orders}
+      - {id: k_80, type: card, title: Sellers holding 80% of spend, measures: [Sellers for 80% of Spend], pos: [770, 164, 238, 78], alt: Number of sellers ranked by spend that hold 80 percent of it}
+      - {id: k_risk, type: card, title: Single-source spend, measures: [Spend at Risk %], pos: [1020, 164, 238, 78], alt: Share of spend in material categories that depend on one seller}
+      - {id: p_trend, type: lineChart, title: Item spend by month (BRL), columns: ["Date[Month]"], measures: [Spend], tooltip_measures: [Orders, Active Sellers], pos: [20, 252, 620, 204], alt: Line chart of monthly item spend}
+      - {id: p_pareto, type: lineChart, title: Cumulative share of spend by share of sellers (all sellers), columns: ["Pareto[Share of Sellers]"], measures: [Cumulative Spend Share], pos: [652, 252, 608, 204], alt: Pareto curve where 18 percent of sellers hold 80 percent of spend}
+      - {id: s_category, type: clusteredBarChart, title: Item spend by category (top 8), columns: ["Category[Category]"], measures: [Spend], top_n: 8, order_by: Spend, tooltip_measures: [Active Sellers, Category HHI], pos: [20, 468, 400, 216], alt: Bar chart of item spend by product category}
+      - {id: s_state, type: clusteredBarChart, title: Item spend by seller state (top 8), columns: ["Seller[Seller State]"], measures: [Spend], top_n: 8, order_by: Spend, tooltip_measures: [Active Sellers, Dispatch On Time %], pos: [432, 468, 330, 216], alt: Bar chart of item spend by seller state}
+      - {id: s_table, type: tableEx, title: Material categories by concentration (HHI), columns: ["Category[Category]"], measures: [Material HHI, Top Seller %, Spend Share], top_n: 10, order_by: Material HHI, visual_filter: "Is Material = 1", pos: [774, 468, 486, 216], alt: Table of the ten material categories with the highest Herfindahl index}
+      - {id: footer, type: textbox, text: footer, pos: [20, 690, 1240, 28]}
+
+  - id: delivery
+    title: Dispatch & Delivery
+    question: Do sellers ship on time, and does the delivery date show it?
+    decisions: [Measure suppliers at the hand-off they control, Agree peak capacity before Black Friday]
+    visuals:
+      - {id: title, type: textbox, text: Dispatch & Delivery, pos: [0, 0, 1280, 56]}
+      - {id: status, type: card, title: Data status, measures: [Data Status], pos: [968, 58, 292, 30], alt: Data status line}
+      - {id: f_year, type: slicer, title: Year, columns: ["Date[Year]"], mode: dropdown, pos: [20, 100, 240, 58], alt: Year slicer}
+      - {id: f_category, type: slicer, title: Category, columns: ["Category[Category]"], mode: dropdown, pos: [272, 100, 240, 58], alt: Product category slicer}
+      - {id: f_state, type: slicer, title: Seller state, columns: ["Seller[Seller State]"], mode: dropdown, pos: [524, 100, 240, 58], alt: Seller state slicer}
+      - {id: f_tier, type: slicer, title: Scorecard tier, columns: ["Seller[Tier]"], mode: dropdown, pos: [776, 100, 240, 58], alt: Scorecard tier slicer}
+      - {id: k_dispatch, type: card, title: Dispatched on time, measures: [Dispatch On Time %], pos: [20, 164, 238, 78], alt: Share of orders the seller dispatched by its shipping deadline}
+      - {id: k_median, type: card, title: Median month, dispatch, measures: [Median Month Dispatch], pos: [270, 164, 238, 78], alt: Median of the monthly dispatch on-time rates}
+      - {id: k_customer, type: card, title: Delivered on time, measures: [Customer On Time %], pos: [520, 164, 238, 78], alt: Share of orders delivered by the estimated date}
+      - {id: k_review, type: card, title: Average review (1 to 5), measures: [Avg Review], pos: [770, 164, 238, 78], alt: Average customer review score}
+      - {id: k_freight, type: card, title: Freight over item price, measures: [Freight Ratio], pos: [1020, 164, 238, 78], alt: Freight as a share of item spend}
+      - {id: p_trend, type: lineChart, title: Dispatch and delivery on time by month, columns: ["Date[Month]"], measures: [Dispatch On Time %, Customer On Time %], tooltip_measures: [Orders], zero_baseline: false, pos: [20, 252, 720, 204], alt: Line chart of the monthly dispatch and delivery on-time rates with the November 2017 dip}
+      - {id: p_orders, type: clusteredColumnChart, title: Orders by month, columns: ["Date[Month]"], measures: [Orders], tooltip_measures: [Dispatch On Time %], pos: [752, 252, 508, 204], alt: Column chart of monthly orders with the November 2017 peak}
+      - {id: s_state, type: clusteredBarChart, title: Dispatched on time by seller state (top 8 by orders), columns: ["Seller[Seller State]"], measures: [Dispatch On Time %], top_n: 8, order_by: Orders, tooltip_measures: [Orders, Customer On Time %], pos: [20, 468, 400, 216], alt: Bar chart of the dispatch on-time rate for the eight states with most orders}
+      - {id: s_category, type: clusteredBarChart, title: Average review by category (top 8 by orders), columns: ["Category[Category]"], measures: [Avg Review], top_n: 8, order_by: Orders, tooltip_measures: [Orders, Dispatch On Time %], pos: [432, 468, 400, 216], alt: Bar chart of the average review for the eight categories with most orders}
+      - {id: s_delay, type: hundredPercentStackedBarChart, title: "Customer outcome by seller dispatch status (orders)", columns: ["DelayMatrix[Seller Dispatch]", "DelayMatrix[Customer Outcome]"], measures: [Order Share], pos: [844, 468, 416, 156], alt: "100 percent bar chart: of orders the seller dispatched late, 78.8 percent still reached the customer on time and 21.2 percent were late; of orders dispatched on time, 5.5 percent were late"}
+      - {id: s_delay_note, type: textbox, text: "Only 27.8% of late deliveries had a late seller. Median slack before the promised date: 12 days.", pos: [844, 628, 416, 58]}
+      - {id: footer, type: textbox, text: footer, pos: [20, 690, 1240, 28]}
+
+  - id: scorecard
+    title: Supplier Scorecard
+    question: Who are the strongest and weakest suppliers, judged within their category?
+    decisions: [Recognise tier A sellers, Open improvement plans with tier C sellers]
+    visuals:
+      - {id: title, type: textbox, text: Supplier Scorecard, pos: [0, 0, 1280, 56]}
+      - {id: status, type: card, title: Data status, measures: [Data Status], pos: [968, 58, 292, 30], alt: Data status line}
+      - {id: f_category, type: slicer, title: Category, columns: ["Category[Category]"], mode: dropdown, pos: [20, 100, 240, 58], alt: Product category slicer}
+      - {id: f_state, type: slicer, title: Seller state, columns: ["Seller[Seller State]"], mode: dropdown, pos: [272, 100, 240, 58], alt: Seller state slicer}
+      - {id: f_tier, type: slicer, title: Scorecard tier, columns: ["Seller[Tier]"], mode: dropdown, pos: [524, 100, 240, 58], alt: Scorecard tier slicer}
+      - {id: f_gap, type: slicer, title: Main gap, columns: ["Seller[Main Gap]"], mode: dropdown, pos: [776, 100, 240, 58], alt: Slicer for the metric with the largest weighted gap}
+      - {id: k_scored, type: card, title: Scored sellers (30+ orders), measures: [Scored Sellers], pos: [20, 164, 238, 78], alt: Number of sellers with 30 or more orders that receive a score}
+      - {id: k_cover, type: card, title: Spend covered by the score, measures: [Scored Spend %], pos: [270, 164, 238, 78], alt: Share of item spend held by scored sellers}
+      - {id: k_avg, type: card, title: Average score (0 to 100), measures: [Avg Score], pos: [520, 164, 238, 78], alt: Average scorecard score}
+      - {id: k_tiera, type: card, title: Tier A sellers, measures: [Tier A Sellers], pos: [770, 164, 238, 78], alt: Number of sellers in the top fifth of scores}
+      - {id: k_dispatch, type: card, title: Median dispatch on time, measures: [Median Seller Dispatch], pos: [1020, 164, 238, 78], alt: Median dispatch on-time rate of scored sellers}
+      - {id: p_band, type: clusteredColumnChart, title: Scored sellers by score band, columns: ["Seller[Score Band]"], measures: [Scored Sellers], sort_column: "Seller[Score Band]", tooltip_measures: [Scored Seller Spend], pos: [20, 252, 620, 204], alt: Column chart of the number of scored sellers in each ten-point score band}
+      - {id: p_tier, type: clusteredBarChart, title: Spend by tier, columns: ["Seller[Tier]"], measures: [Scored Seller Spend], tooltip_measures: [Scored Sellers, Avg Score], pos: [652, 252, 300, 204], alt: Bar chart of item spend held by tier A, B and C sellers}
+      - {id: p_gap, type: clusteredBarChart, title: Sellers by main gap, columns: ["Seller[Main Gap]"], measures: [Scored Sellers], order_by: Scored Sellers, pos: [964, 252, 296, 204], alt: Bar chart of scored sellers by the metric with the largest weighted gap}
+      - {id: s_table, type: tableEx, title: Top 10 sellers by score, columns: ["Seller[Seller]", "Category[Category]", "Seller[Seller State]", "Seller[Tier]"], measures: [Seller Score, Seller Spend, Seller Dispatch, Seller Review], top_n: 10, order_by: Seller Score, pos: [20, 468, 820, 216], alt: Table of the ten sellers with the highest score}
+      - {id: s_category, type: clusteredBarChart, title: Tier C sellers by category (top 8), columns: ["Category[Category]"], measures: [Tier C Sellers], top_n: 8, order_by: Tier C Sellers, tooltip_measures: [Scored Sellers, Avg Score], pos: [852, 468, 408, 216], alt: Bar chart of the number of tier C sellers in the eight categories with most of them}
+      - {id: footer, type: textbox, text: footer, pos: [20, 690, 1240, 28]}
+
+  - id: weights
+    title: Score Weights
+    question: Does the ranking hold if procurement weights the metrics differently?
+    decisions: [Agree the weights with the category team before acting on the shortlist]
+    visuals:
+      - {id: title, type: textbox, text: Score Weights, pos: [0, 0, 1280, 56]}
+      - {id: status, type: card, title: Data status, measures: [Data Status], pos: [968, 58, 292, 30], alt: Data status line}
+      - {id: w_panel, type: rect, fill: "#FBFAF6", radius: 6, pos: [20, 100, 220, 584]}
+      - {id: w_dispatch, type: slicer, default: 35, title: "Dispatch on time  ·  default 35", columns: ["Dispatch Weight[Dispatch Weight]"], mode: slider, pos: [24, 102, 212, 95], alt: Slider for the dispatch on time weight in percent, default 35}
+      - {id: w_review, type: slicer, default: 30, title: "Review score  ·  default 30", columns: ["Review Weight[Review Weight]"], mode: slider, pos: [24, 199, 212, 95], alt: Slider for the review score weight in percent, default 30}
+      - {id: w_freight, type: slicer, default: 15, title: "Freight ratio  ·  default 15", columns: ["Freight Weight[Freight Weight]"], mode: slider, pos: [24, 296, 212, 95], alt: Slider for the freight ratio weight in percent, default 15}
+      - {id: w_lead, type: slicer, default: 10, title: "Lead time p90  ·  default 10", columns: ["Lead Time Weight[Lead Time Weight]"], mode: slider, pos: [24, 393, 212, 95], alt: Slider for the lead time p90 weight in percent, default 10}
+      - {id: w_cancel, type: slicer, default: 5, title: "Cancellation  ·  default 5", columns: ["Cancel Weight[Cancel Weight]"], mode: slider, pos: [24, 490, 212, 95], alt: Slider for the cancellation weight in percent, default 5}
+      - {id: w_negative, type: slicer, default: 5, title: "Negative reviews  ·  default 5", columns: ["Negative Review Weight[Negative Review Weight]"], mode: slider, pos: [24, 587, 212, 95], alt: Slider for the negative reviews weight in percent, default 5}
+      - {id: k_total, type: card, title: Sum of weights, measures: [Weight Total], pos: [252, 100, 192, 78], alt: Sum of the six weights; the score divides by it}
+      - {id: k_priority, type: card, title: Priority sellers now, measures: [WI Priority Sellers], pos: [456, 100, 192, 78], alt: Priority sellers recomputed with the slider weights}
+      - {id: k_kept, type: card, title: Default priority kept, measures: [WI Priority Kept %], pos: [660, 100, 192, 78], alt: Share of the 60 default priority sellers that stay priority}
+      - {id: k_top20, type: card, title: Default top 20 kept, measures: [WI Top 20 Kept %], pos: [864, 100, 192, 78], alt: Share of the default top 20 sellers that stay in the top 20}
+      - {id: k_cut, type: card, title: Tier C threshold (score), measures: [WI Cut C], pos: [1068, 100, 192, 78], alt: Score below which a seller is tier C with the slider weights}
+      - {id: p_scatter, type: scatterChart, title: "Spend percentile vs score now: red priority, ochre escalate, forest protect", columns: ["Seller[Seller Id]"], measures: [Seller Spend Percentile, Score Now], tooltip_measures: [Tier Now, Rank Now, Rank Change, Seller Spend], color_measure: WI Color, pos: [252, 188, 560, 252], alt: Scatter of spend percentile against the score recomputed with the slider weights, coloured by action group}
+      - {id: p_gap, type: clusteredBarChart, title: "Priority sellers by main gap: default vs now", columns: ["GapAxis[Gap]"], measures: [Default weights, Current weights], sort_column: "GapAxis[Gap]", pos: [824, 188, 436, 252], alt: Bar chart comparing priority sellers by largest weighted gap with the default and the slider weights}
+      - {id: s_table, type: tableEx, title: Top 15 sellers with the current weights, columns: ["Seller[Seller]", "Category[Category]"], measures: [Score Now, Rank Now, Rank Change, Tier Now], top_n: 15, order_by: Score Now, visual_filter: "Scored Sellers = 1", pos: [252, 452, 680, 232], alt: Table of the 15 best sellers with the slider weights and their change in rank against the default}
+      - {id: s_category, type: clusteredBarChart, title: Priority sellers now by category (top 7), columns: ["Category[Category]"], measures: [WI Priority Sellers], top_n: 7, order_by: WI Priority Sellers, pos: [944, 452, 316, 232], alt: Bar chart of priority sellers recomputed with the slider weights by category}
+      - {id: footer, type: textbox, text: footer, pos: [20, 690, 1240, 28]}
+
+  - id: action
+    title: Action Matrix
+    question: Where should procurement act first?
+    decisions: [Open corrective action plans with the priority sellers, Target dispatch capacity and lead time]
+    visuals:
+      - {id: title, type: textbox, text: Action Matrix, pos: [0, 0, 1280, 56]}
+      - {id: status, type: card, title: Data status, measures: [Data Status], pos: [968, 58, 292, 30], alt: Data status line}
+      - {id: f_category, type: slicer, title: Category, columns: ["Category[Category]"], mode: dropdown, pos: [20, 100, 240, 58], alt: Product category slicer}
+      - {id: f_state, type: slicer, title: Seller state, columns: ["Seller[Seller State]"], mode: dropdown, pos: [272, 100, 240, 58], alt: Seller state slicer}
+      - {id: f_group, type: slicer, title: Action group, columns: ["Seller[Action Group]"], mode: dropdown, pos: [524, 100, 240, 58], alt: Action group slicer}
+      - {id: f_gap, type: slicer, title: Main gap, columns: ["Seller[Main Gap]"], mode: dropdown, pos: [776, 100, 240, 58], alt: Slicer for the metric with the largest weighted gap}
+      - {id: k_priority, type: card, title: Priority sellers, measures: [Priority Sellers], pos: [20, 164, 238, 78], alt: Number of sellers with high spend and a tier C score}
+      - {id: k_share, type: card, title: Their share of scored spend, measures: [Priority Spend %], pos: [270, 164, 238, 78], alt: Share of scored spend held by priority sellers}
+      - {id: k_escalate, type: card, title: Escalate quadrant sellers, measures: [Escalate Sellers], pos: [520, 164, 238, 78], alt: Number of sellers with spend and score on the wrong side of the median}
+      - {id: k_pdispatch, type: card, title: Priority median dispatch, measures: [Priority Median Dispatch], pos: [770, 164, 238, 78], alt: Median dispatch on-time rate of priority sellers}
+      - {id: k_plead, type: card, title: Priority lead time p90, measures: [Priority Median Lead P90], pos: [1020, 164, 238, 78], alt: Median 90th percentile dispatch lead time of priority sellers}
+      - {id: p_scatter, type: scatterChart, title: Spend percentile versus score by seller, columns: ["Seller[Seller Id]", "Seller[Action Group]"], measures: [Seller Spend Percentile, Seller Score], tooltip_measures: [Seller Spend, Seller Dispatch], pos: [20, 252, 720, 204], alt: Scatter of spend percentile against score for each scored seller, coloured by action group}
+      - {id: p_gap, type: clusteredBarChart, title: Priority sellers by main gap, columns: ["Seller[Main Gap]"], measures: [Priority Sellers], order_by: Priority Sellers, tooltip_measures: [Priority Spend], pos: [752, 252, 508, 204], alt: Bar chart of priority sellers by the metric with the largest weighted gap}
+      - {id: s_table, type: tableEx, title: Priority list by spend, columns: ["Seller[Seller]", "Category[Category]", "Seller[Main Gap]"], measures: [Priority Spend, Seller Score, Seller Dispatch, Seller Lead P90], top_n: 60, order_by: Priority Spend, visual_filter: "Priority Sellers = 1", pos: [20, 468, 820, 216], alt: Table of priority sellers ordered by spend with their main gap}
+      - {id: s_category, type: clusteredBarChart, title: Priority spend by category (top 7), columns: ["Category[Category]"], measures: [Priority Spend], top_n: 7, order_by: Priority Spend, tooltip_measures: [Priority Sellers], pos: [852, 468, 408, 216], alt: Bar chart of spend held by priority sellers in each category}
+      - {id: footer, type: textbox, text: footer, pos: [20, 690, 1240, 28]}
+
+  - id: methodology
+    title: Methodology
+    question: How are spend, reliability and the score defined, and what are the limits?
+    decisions: []
+    visuals:
+      - {id: title, type: textbox, text: Methodology, pos: [0, 0, 1280, 56]}
+      - {id: status, type: card, title: Data status, measures: [Data Status], pos: [968, 58, 292, 30], alt: Data status line}
+      - {id: m_data, type: textbox, heading: Data and framing, text: "Source: the Olist Brazilian e-commerce public dataset (Kaggle), Jan 2017 to Aug 2018, valid orders only. Sellers are read as suppliers, item price as spend (freight excluded) and the seller's shipping limit date as the supplier's delivery commitment.\nPipeline: DuckDB SQL in three layers (raw, staging with data-quality flags, marts with exclusions per metric), checked by 38 pytest tests and a spend reconciliation. This report reads the marts through scripts/export_dashboard.py.", pos: [20, 100, 610, 316]}
+      - {id: m_kpi, type: textbox, heading: Definitions, text: "Dispatched on time: orders the seller handed to the carrier by its shipping limit, over orders with a dispatch date. Rates are weighted by observations, as in the notebooks.\nScore (0 to 100): percentile within category (global when a category has fewer than 5 scored sellers) of six metrics, weighted dispatch 35%, review 30% (Bayesian, m = 20), freight ratio 15%, lead time p90 10%, cancellation 5%, negative reviews 5%. Only sellers with 30+ orders are scored.\nTiers: A top 20%, C bottom 20%. Action quadrants split spend percentile and score at the median; priority = Escalate and tier C.", pos: [650, 100, 610, 316]}
+      - {id: m_limits, type: textbox, heading: Limitations, text: "A marketplace is not corporate procurement: sellers are not under contract and customer reviews stand in for quality inspection.\nDelivered on time is weighted by dispatch observations because the export has no customer-side count; it can differ slightly from the notebook figure.\nThe seller versus logistics chart is order level and comes from notebook 03 as stated in docs/findings.md. The Scorecard and Action Matrix pages use the pipeline's default weights; the Score Weights page recomputes score, tiers and priority with the sliders. Early 2017 months have low volume. All relationships are associations, not causes.", pos: [20, 424, 1240, 260]}
+      - {id: footer, type: textbox, text: footer, pos: [20, 690, 1240, 28]}

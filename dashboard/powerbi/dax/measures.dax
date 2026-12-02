@@ -1,0 +1,535 @@
+// Olist Supplier Lens: DAX measures.
+//
+// Every figure mirrors the pipeline (sql/02_marts, notebooks 02 to 04, docs/findings.md); the
+// expected values are listed in dashboard/powerbi/VALIDATION.md.
+//
+// Conventions
+//   * Money is item spend in BRL (price, without freight). Rates and shares are fractions; the
+//     format string shows percentages.
+//   * Rates are weighted the way the notebooks weight them: on-time dispatches over dispatch
+//     observations, review points over reviews (SellerMonth holds the counts, not the rates).
+//   * Scorecard measures read the Seller table, where the pipeline stored score, tier, quadrant
+//     and priority with the default weights. They count scored sellers (30+ orders) only.
+//
+// Header format: "// MEASURE | name: ... | folder: ... | format: ... | hidden: true"
+
+// MEASURE | name: Data Status | folder: Helpers | format: @
+Data Status =
+"Jan 2017 to Aug 2018  |  "
+    & FORMAT ( CALCULATE ( COUNTROWS ( Seller ), REMOVEFILTERS () ), "#,0" )
+    & " sellers"
+
+// MEASURE | name: Spend | folder: Spend | format: R$ #,0
+Spend =
+SUM ( SellerMonth[Item Spend BRL] )
+
+// MEASURE | name: Orders | folder: Spend | format: #,0
+Orders =
+SUM ( SellerMonth[Orders] )
+
+// MEASURE | name: Active Sellers | folder: Spend | format: #,0
+Active Sellers =
+CALCULATE ( DISTINCTCOUNT ( SellerMonth[Seller Id] ), SellerMonth[Orders] > 0 )
+
+// MEASURE | name: Avg Order Value | folder: Spend | format: R$ #,0
+Avg Order Value =
+DIVIDE ( [Spend], [Orders] )
+
+// Number of sellers, ranked by spend, that together hold 80% of item spend (537 in the full base).
+// It follows the State and Category slicers, so it answers "how many sellers carry this slice".
+// MEASURE | name: Sellers for 80% of Spend | folder: Spend | format: #,0
+Sellers for 80% of Spend =
+VAR S =
+    ADDCOLUMNS (
+        FILTER ( VALUES ( Seller[Seller Id] ), CALCULATE ( SUM ( Seller[Spend BRL] ) ) > 0 ),
+        "@spend", CALCULATE ( SUM ( Seller[Spend BRL] ) )
+    )
+VAR Total = SUMX ( S, [@spend] )
+VAR Ranked =
+    ADDCOLUMNS (
+        S,
+        "@before",
+            VAR Mine = [@spend]
+            RETURN SUMX ( FILTER ( S, [@spend] > Mine ), [@spend] )
+    )
+RETURN
+    COUNTROWS ( FILTER ( Ranked, [@before] < 0.8 * Total ) )
+
+// MEASURE | name: Sellers for 80% Share | folder: Spend | format: 0.0%
+Sellers for 80% Share =
+DIVIDE (
+    [Sellers for 80% of Spend],
+    CALCULATE ( COUNTROWS ( Seller ), Seller[Spend BRL] > 0 )
+)
+
+// MEASURE | name: Cumulative Spend Share | folder: Spend | format: 0%
+Cumulative Spend Share =
+MAX ( Pareto[Cumulative Spend Share] )
+
+// Spend-weighted HHI across categories (788: low overall concentration).
+// MEASURE | name: Weighted HHI | folder: Concentration | format: #,0
+Weighted HHI =
+DIVIDE (
+    SUMX ( Category, Category[HHI] * Category[Category Spend BRL] ),
+    SUM ( Category[Category Spend BRL] )
+)
+
+// MEASURE | name: Category HHI | folder: Concentration | format: #,0
+Category HHI =
+MAX ( Category[HHI] )
+
+// HHI of material categories only (blank for the rest), so the top-N table ranks material ones.
+// MEASURE | name: Material HHI | folder: Concentration | format: #,0
+Material HHI =
+IF ( [Is Material] = 1, [Category HHI] )
+
+// MEASURE | name: Top Seller % | folder: Concentration | format: 0%
+Top Seller % =
+MAX ( Category[Top Seller Share] )
+
+// MEASURE | name: Spend Share | folder: Concentration | format: 0.0%
+Spend Share =
+SUM ( Category[Category Spend Share] )
+
+// MEASURE | name: Category Sellers | folder: Concentration | format: #,0
+Category Sellers =
+SUM ( Category[Category Sellers] )
+
+// Material categories (1%+ of spend) whose top seller holds most of the category.
+// MEASURE | name: Categories at Risk | folder: Concentration | format: #,0
+Categories at Risk =
+CALCULATE ( COUNTROWS ( Category ), Category[At Risk] = TRUE () ) + 0
+
+// MEASURE | name: Spend at Risk % | folder: Concentration | format: 0.0%
+Spend at Risk % =
+DIVIDE (
+    CALCULATE ( SUM ( Category[Category Spend BRL] ), Category[At Risk] = TRUE () ),
+    SUM ( Category[Category Spend BRL] )
+)
+
+// MEASURE | name: Is Material | folder: Helpers | format: 0 | hidden: true
+Is Material =
+IF ( SELECTEDVALUE ( Category[Material] ) = TRUE (), 1, 0 )
+
+// MEASURE | name: Dispatch On Time % | folder: Delivery | format: 0.0%
+Dispatch On Time % =
+DIVIDE ( SUM ( SellerMonth[Dispatched On Time] ), SUM ( SellerMonth[Dispatch Obs] ) )
+
+// MEASURE | name: Late Dispatch % | folder: Delivery | format: 0.0%
+Late Dispatch % =
+1 - [Dispatch On Time %]
+
+// Customer side, weighted by dispatch observations (the export has no customer-side count).
+// MEASURE | name: Customer On Time % | folder: Delivery | format: 0.0%
+Customer On Time % =
+DIVIDE ( SUM ( SellerMonth[Delivered On Time] ), SUM ( SellerMonth[Customer Obs] ) )
+
+// MEASURE | name: Avg Review | folder: Delivery | format: 0.00
+Avg Review =
+DIVIDE ( SUM ( SellerMonth[Review Points] ), SUM ( SellerMonth[Reviews] ) )
+
+// MEASURE | name: Freight Ratio | folder: Delivery | format: 0.0%
+Freight Ratio =
+DIVIDE ( SUM ( SellerMonth[Freight BRL] ), [Spend] )
+
+// MEASURE | name: Cancellation Rate | folder: Delivery | format: 0.00%
+Cancellation Rate =
+DIVIDE ( SUM ( SellerMonth[Cancelled Orders] ), [Orders] )
+
+// Median month of dispatch on time (92.2% over the window): the monthly rates, then their median.
+// MEASURE | name: Median Month Dispatch | folder: Delivery | format: 0.0%
+Median Month Dispatch =
+MEDIANX ( VALUES ( 'Date'[Month] ), [Dispatch On Time %] )
+
+// MEASURE | name: Scored Sellers | folder: Scorecard | format: #,0
+Scored Sellers =
+CALCULATE ( COUNTROWS ( Seller ), Seller[Scored] = TRUE () )
+
+// MEASURE | name: Seller Spend | folder: Scorecard | format: R$ #,0
+Seller Spend =
+SUM ( Seller[Spend BRL] )
+
+// Share of item spend held by scored sellers (77.1% of the base).
+// MEASURE | name: Scored Spend % | folder: Scorecard | format: 0.0%
+Scored Spend % =
+DIVIDE ( CALCULATE ( [Seller Spend], Seller[Scored] = TRUE () ), [Seller Spend] )
+
+// Spend of scored sellers only (blank for the unscored, so they drop out of tier charts).
+// MEASURE | name: Scored Seller Spend | folder: Scorecard | format: R$ #,0
+Scored Seller Spend =
+CALCULATE ( [Seller Spend], Seller[Scored] = TRUE () )
+
+// MEASURE | name: Avg Score | folder: Scorecard | format: 0.0
+Avg Score =
+CALCULATE ( AVERAGE ( Seller[Score] ), Seller[Scored] = TRUE () )
+
+// MEASURE | name: Tier A Sellers | folder: Scorecard | format: #,0
+Tier A Sellers =
+CALCULATE ( [Scored Sellers], Seller[Tier] = "A" ) + 0
+
+// MEASURE | name: Tier C Sellers | folder: Scorecard | format: #,0
+Tier C Sellers =
+CALCULATE ( [Scored Sellers], Seller[Tier] = "C" )
+
+// MEASURE | name: Median Seller Dispatch | folder: Scorecard | format: 0.0%
+Median Seller Dispatch =
+CALCULATE ( MEDIAN ( Seller[Dispatch On Time Rate] ), Seller[Scored] = TRUE () )
+
+// MEASURE | name: Median Lead Time P90 | folder: Scorecard | format: 0.0
+Median Lead Time P90 =
+CALCULATE ( MEDIAN ( Seller[Lead Time P90 Days] ), Seller[Scored] = TRUE () )
+
+// MEASURE | name: Seller Score | folder: Scorecard | format: 0.0
+Seller Score =
+AVERAGE ( Seller[Score] )
+
+// MEASURE | name: Seller Spend Percentile | folder: Scorecard | format: 0
+Seller Spend Percentile =
+AVERAGE ( Seller[Spend Percentile] )
+
+// MEASURE | name: Seller Dispatch | folder: Scorecard | format: 0.0%
+Seller Dispatch =
+AVERAGE ( Seller[Dispatch On Time Rate] )
+
+// MEASURE | name: Seller Review | folder: Scorecard | format: 0.00
+Seller Review =
+AVERAGE ( Seller[Review Bayes] )
+
+// MEASURE | name: Seller Lead P90 | folder: Scorecard | format: 0.0
+Seller Lead P90 =
+AVERAGE ( Seller[Lead Time P90 Days] )
+
+// MEASURE | name: Seller Freight Ratio | folder: Scorecard | format: 0.0%
+Seller Freight Ratio =
+AVERAGE ( Seller[Freight Ratio] )
+
+// MEASURE | name: Escalate Sellers | folder: Action | format: #,0
+Escalate Sellers =
+CALCULATE ( [Scored Sellers], Seller[Action Quadrant] = "Escalate" )
+
+// Escalate sellers that are also tier C: the action shortlist (60).
+// MEASURE | name: Priority Sellers | folder: Action | format: #,0
+Priority Sellers =
+CALCULATE ( [Scored Sellers], Seller[Priority] = TRUE () )
+
+// Priority spend over the spend of scored sellers (14.7%).
+// MEASURE | name: Priority Spend % | folder: Action | format: 0.0%
+Priority Spend % =
+DIVIDE (
+    CALCULATE ( [Seller Spend], Seller[Priority] = TRUE () ),
+    CALCULATE ( [Seller Spend], Seller[Scored] = TRUE () )
+)
+
+// MEASURE | name: Priority Spend | folder: Action | format: R$ #,0
+Priority Spend =
+CALCULATE ( [Seller Spend], Seller[Priority] = TRUE () )
+
+// MEASURE | name: Priority Median Dispatch | folder: Action | format: 0.0%
+Priority Median Dispatch =
+CALCULATE ( MEDIAN ( Seller[Dispatch On Time Rate] ), Seller[Priority] = TRUE () )
+
+// MEASURE | name: Priority Median Lead P90 | folder: Action | format: 0.0
+Priority Median Lead P90 =
+CALCULATE ( MEDIAN ( Seller[Lead Time P90 Days] ), Seller[Priority] = TRUE () )
+
+// ---------------------------------------------------------------------------------------------
+// Score Weights page (what-if). Six sliders set the weights; the score, tier cuts, quadrant and
+// priority are recomputed as in notebooks/04_scorecard.ipynb: score = weighted percentiles over the
+// sum of weights; tier A >= 80th percentile, C < 20th percentile of the scored sellers; Escalate =
+// spend percentile >= 50 and score below the median; priority = Escalate and tier C. The tier cuts
+// and the median are taken over all scored sellers, whatever the page slicers select. With the
+// default weights every measure equals the pipeline value (VALIDATION.md).
+
+// MEASURE | name: Dispatch Weight Value | folder: Weights | format: 0%
+Dispatch Weight Value =
+SELECTEDVALUE ( 'Dispatch Weight'[Dispatch Weight], 35 ) / 100
+
+// MEASURE | name: Review Weight Value | folder: Weights | format: 0%
+Review Weight Value =
+SELECTEDVALUE ( 'Review Weight'[Review Weight], 30 ) / 100
+
+// MEASURE | name: Freight Weight Value | folder: Weights | format: 0%
+Freight Weight Value =
+SELECTEDVALUE ( 'Freight Weight'[Freight Weight], 15 ) / 100
+
+// MEASURE | name: Lead Time Weight Value | folder: Weights | format: 0%
+Lead Time Weight Value =
+SELECTEDVALUE ( 'Lead Time Weight'[Lead Time Weight], 10 ) / 100
+
+// MEASURE | name: Cancel Weight Value | folder: Weights | format: 0%
+Cancel Weight Value =
+SELECTEDVALUE ( 'Cancel Weight'[Cancel Weight], 5 ) / 100
+
+// MEASURE | name: Negative Review Weight Value | folder: Weights | format: 0%
+Negative Review Weight Value =
+SELECTEDVALUE ( 'Negative Review Weight'[Negative Review Weight], 5 ) / 100
+
+// Sum of the six weights. The score divides by it, so the weights need not add to 100%.
+// MEASURE | name: Weight Total | folder: Weights | format: 0%
+Weight Total =
+[Dispatch Weight Value] + [Review Weight Value] + [Freight Weight Value] + [Lead Time Weight Value] + [Cancel Weight Value] + [Negative Review Weight Value]
+
+// Score with the slider weights (0 to 100), averaged over the sellers in context.
+// MEASURE | name: Score Now | folder: Weights | format: 0.0
+Score Now =
+VAR wd = [Dispatch Weight Value]
+VAR wr = [Review Weight Value]
+VAR wf = [Freight Weight Value]
+VAR wl = [Lead Time Weight Value]
+VAR wc = [Cancel Weight Value]
+VAR wn = [Negative Review Weight Value]
+VAR tot = wd + wr + wf + wl + wc + wn
+RETURN
+    IF (
+        tot > 0,
+        AVERAGEX ( FILTER ( Seller, Seller[Scored] = TRUE () ), ( Seller[Pct Dispatch] * wd + Seller[Pct Review] * wr + Seller[Pct Freight] * wf + Seller[Pct Lead Time] * wl + Seller[Pct Cancel] * wc + Seller[Pct Negative] * wn ) / tot )
+    )
+
+// Tier A threshold: 80th percentile of the scores of all scored sellers.
+// MEASURE | name: WI Cut A | folder: Weights | format: 0.0
+WI Cut A =
+VAR wd = [Dispatch Weight Value]
+VAR wr = [Review Weight Value]
+VAR wf = [Freight Weight Value]
+VAR wl = [Lead Time Weight Value]
+VAR wc = [Cancel Weight Value]
+VAR wn = [Negative Review Weight Value]
+VAR tot = wd + wr + wf + wl + wc + wn
+RETURN
+    IF (
+        tot > 0,
+        CALCULATE (
+            PERCENTILEX.INC ( FILTER ( Seller, Seller[Scored] = TRUE () ), ( Seller[Pct Dispatch] * wd + Seller[Pct Review] * wr + Seller[Pct Freight] * wf + Seller[Pct Lead Time] * wl + Seller[Pct Cancel] * wc + Seller[Pct Negative] * wn ) / tot, 0.8 ),
+            REMOVEFILTERS ( Seller ),
+            REMOVEFILTERS ( Category )
+        )
+    )
+
+// Tier C threshold: 20th percentile.
+// MEASURE | name: WI Cut C | folder: Weights | format: 0.0
+WI Cut C =
+VAR wd = [Dispatch Weight Value]
+VAR wr = [Review Weight Value]
+VAR wf = [Freight Weight Value]
+VAR wl = [Lead Time Weight Value]
+VAR wc = [Cancel Weight Value]
+VAR wn = [Negative Review Weight Value]
+VAR tot = wd + wr + wf + wl + wc + wn
+RETURN
+    IF (
+        tot > 0,
+        CALCULATE (
+            PERCENTILEX.INC ( FILTER ( Seller, Seller[Scored] = TRUE () ), ( Seller[Pct Dispatch] * wd + Seller[Pct Review] * wr + Seller[Pct Freight] * wf + Seller[Pct Lead Time] * wl + Seller[Pct Cancel] * wc + Seller[Pct Negative] * wn ) / tot, 0.2 ),
+            REMOVEFILTERS ( Seller ),
+            REMOVEFILTERS ( Category )
+        )
+    )
+
+// Median score of all scored sellers (quadrant split).
+// MEASURE | name: WI Score Median | folder: Weights | format: 0.0
+WI Score Median =
+VAR wd = [Dispatch Weight Value]
+VAR wr = [Review Weight Value]
+VAR wf = [Freight Weight Value]
+VAR wl = [Lead Time Weight Value]
+VAR wc = [Cancel Weight Value]
+VAR wn = [Negative Review Weight Value]
+VAR tot = wd + wr + wf + wl + wc + wn
+RETURN
+    IF (
+        tot > 0,
+        CALCULATE (
+            MEDIANX ( FILTER ( Seller, Seller[Scored] = TRUE () ), ( Seller[Pct Dispatch] * wd + Seller[Pct Review] * wr + Seller[Pct Freight] * wf + Seller[Pct Lead Time] * wl + Seller[Pct Cancel] * wc + Seller[Pct Negative] * wn ) / tot ),
+            REMOVEFILTERS ( Seller ),
+            REMOVEFILTERS ( Category )
+        )
+    )
+
+// MEASURE | name: Tier Now | folder: Weights | format: @
+Tier Now =
+VAR s = [Score Now]
+VAR a = [WI Cut A]
+VAR c = [WI Cut C]
+RETURN
+    IF ( NOT ISBLANK ( s ), IF ( s >= a, "A", IF ( s < c, "C", "B" ) ) )
+
+// Action group with the slider weights (one seller in context).
+// MEASURE | name: WI Group | folder: Weights | format: @
+WI Group =
+VAR s = [Score Now]
+VAR hi = AVERAGE ( Seller[Spend Percentile] ) >= 50
+RETURN
+    SWITCH (
+        TRUE (),
+        ISBLANK ( s ), BLANK (),
+        hi && s < [WI Cut C], "Priority, tier C",
+        hi && s < [WI Score Median], "Escalate, tier B",
+        hi, "Protect",
+        "Maintain or monitor"
+    )
+
+// Marker colour of the action group (theme colours: red, ochre, forest, sage).
+// MEASURE | name: WI Color | folder: Weights | format: @ | hidden: true
+WI Color =
+SWITCH (
+    [WI Group],
+    "Priority, tier C", "#A63A2A",
+    "Escalate, tier B", "#C49A45",
+    "Protect", "#1E5246",
+    "Maintain or monitor", "#8FA99D"
+)
+
+// Priority sellers with the slider weights (spend percentile >= 50 and tier C), in the page selection.
+// MEASURE | name: WI Priority Sellers | folder: Weights | format: #,0
+WI Priority Sellers =
+VAR c = [WI Cut C]
+VAR wd = [Dispatch Weight Value]
+VAR wr = [Review Weight Value]
+VAR wf = [Freight Weight Value]
+VAR wl = [Lead Time Weight Value]
+VAR wc = [Cancel Weight Value]
+VAR wn = [Negative Review Weight Value]
+VAR tot = wd + wr + wf + wl + wc + wn
+RETURN
+    COUNTROWS (
+        FILTER (
+            Seller,
+            Seller[Scored] = TRUE ()
+                && Seller[Spend Percentile] >= 50
+                && ( Seller[Pct Dispatch] * wd + Seller[Pct Review] * wr + Seller[Pct Freight] * wf + Seller[Pct Lead Time] * wl + Seller[Pct Cancel] * wc + Seller[Pct Negative] * wn ) / tot < c
+        )
+    )
+
+// Share of the default priority sellers that stay priority with the slider weights.
+// MEASURE | name: WI Priority Kept % | folder: Weights | format: 0%
+WI Priority Kept % =
+VAR c = [WI Cut C]
+VAR wd = [Dispatch Weight Value]
+VAR wr = [Review Weight Value]
+VAR wf = [Freight Weight Value]
+VAR wl = [Lead Time Weight Value]
+VAR wc = [Cancel Weight Value]
+VAR wn = [Negative Review Weight Value]
+VAR tot = wd + wr + wf + wl + wc + wn
+VAR Kept =
+    COUNTROWS (
+        FILTER (
+            Seller,
+            Seller[Priority] = TRUE ()
+                && ( Seller[Pct Dispatch] * wd + Seller[Pct Review] * wr + Seller[Pct Freight] * wf + Seller[Pct Lead Time] * wl + Seller[Pct Cancel] * wc + Seller[Pct Negative] * wn ) / tot < c
+        )
+    )
+RETURN
+    DIVIDE ( Kept, CALCULATE ( COUNTROWS ( Seller ), Seller[Priority] = TRUE () ) )
+
+// Share of the default top 20 sellers that stay in the top 20 with the slider weights (all scored sellers).
+// MEASURE | name: WI Top 20 Kept % | folder: Weights | format: 0%
+WI Top 20 Kept % =
+VAR wd = [Dispatch Weight Value]
+VAR wr = [Review Weight Value]
+VAR wf = [Freight Weight Value]
+VAR wl = [Lead Time Weight Value]
+VAR wc = [Cancel Weight Value]
+VAR wn = [Negative Review Weight Value]
+VAR tot = wd + wr + wf + wl + wc + wn
+VAR Pool = CALCULATETABLE ( Seller, REMOVEFILTERS ( Seller ), REMOVEFILTERS ( Category ), Seller[Scored] = TRUE () )
+VAR Cur = SELECTCOLUMNS ( TOPN ( 20, Pool, ROUND ( ( Seller[Pct Dispatch] * wd + Seller[Pct Review] * wr + Seller[Pct Freight] * wf + Seller[Pct Lead Time] * wl + Seller[Pct Cancel] * wc + Seller[Pct Negative] * wn ) / tot, 4 ), DESC ), "id", Seller[Seller Id] )
+VAR Def = SELECTCOLUMNS ( TOPN ( 20, Pool, ROUND ( Seller[Score], 4 ), DESC ), "id", Seller[Seller Id] )
+RETURN
+    DIVIDE ( COUNTROWS ( INTERSECT ( Cur, Def ) ), COUNTROWS ( Def ) )  // TOPN keeps ties
+
+// Rank of the seller among all scored sellers with the slider weights (1 = best).
+// MEASURE | name: Rank Now | folder: Weights | format: #,0
+Rank Now =
+VAR s = [Score Now]
+VAR wd = [Dispatch Weight Value]
+VAR wr = [Review Weight Value]
+VAR wf = [Freight Weight Value]
+VAR wl = [Lead Time Weight Value]
+VAR wc = [Cancel Weight Value]
+VAR wn = [Negative Review Weight Value]
+VAR tot = wd + wr + wf + wl + wc + wn
+RETURN
+    IF (
+        NOT ISBLANK ( s ),
+        1
+            + COUNTROWS (
+                FILTER (
+                    CALCULATETABLE ( Seller, REMOVEFILTERS ( Seller ), REMOVEFILTERS ( Category ), Seller[Scored] = TRUE () ),
+                    ( Seller[Pct Dispatch] * wd + Seller[Pct Review] * wr + Seller[Pct Freight] * wf + Seller[Pct Lead Time] * wl + Seller[Pct Cancel] * wc + Seller[Pct Negative] * wn ) / tot > s
+                )
+            )
+    )
+
+// Rank with the default weights.
+// MEASURE | name: Default Rank | folder: Weights | format: #,0
+Default Rank =
+VAR s = MAX ( Seller[Score] )
+RETURN
+    IF (
+        NOT ISBLANK ( s ),
+        1
+            + COUNTROWS (
+                FILTER (
+                    CALCULATETABLE ( Seller, REMOVEFILTERS ( Seller ), REMOVEFILTERS ( Category ), Seller[Scored] = TRUE () ),
+                    Seller[Score] > s
+                )
+            )
+    )
+
+// Places gained (positive) or lost against the default ranking.
+// MEASURE | name: Rank Change | folder: Weights | format: +#,0;-#,0;0
+Rank Change =
+IF ( NOT ISBLANK ( [Rank Now] ), [Default Rank] - [Rank Now] )
+
+// Default priority sellers whose largest weighted gap is the metric on the axis.
+// MEASURE | name: Default weights | folder: Weights | format: #,0
+Default weights =
+CALCULATE (
+    COUNTROWS ( Seller ),
+    Seller[Priority] = TRUE (),
+    TREATAS ( VALUES ( GapAxis[Gap] ), Seller[Main Gap] )
+)
+
+// Priority sellers with the slider weights whose largest weighted gap is the metric on the axis.
+// MEASURE | name: Current weights | folder: Weights | format: #,0
+Current weights =
+VAR g = SELECTEDVALUE ( GapAxis[Gap] )
+VAR c = [WI Cut C]
+VAR wd = [Dispatch Weight Value]
+VAR wr = [Review Weight Value]
+VAR wf = [Freight Weight Value]
+VAR wl = [Lead Time Weight Value]
+VAR wc = [Cancel Weight Value]
+VAR wn = [Negative Review Weight Value]
+VAR tot = wd + wr + wf + wl + wc + wn
+RETURN
+    COUNTROWS (
+        FILTER (
+            FILTER ( Seller, Seller[Scored] = TRUE () && Seller[Spend Percentile] >= 50 ),
+            ( Seller[Pct Dispatch] * wd + Seller[Pct Review] * wr + Seller[Pct Freight] * wf + Seller[Pct Lead Time] * wl + Seller[Pct Cancel] * wc + Seller[Pct Negative] * wn ) / tot < c
+                && (
+                VAR g0 = ROUND ( wd * ( 100 - Seller[Pct Dispatch] ), 4 )
+                VAR g1 = ROUND ( wr * ( 100 - Seller[Pct Review] ), 4 )
+                VAR g2 = ROUND ( wf * ( 100 - Seller[Pct Freight] ), 4 )
+                VAR g3 = ROUND ( wl * ( 100 - Seller[Pct Lead Time] ), 4 )
+                VAR g4 = ROUND ( wc * ( 100 - Seller[Pct Cancel] ), 4 )
+                VAR g5 = ROUND ( wn * ( 100 - Seller[Pct Negative] ), 4 )
+                VAR mx = MAX ( MAX ( MAX ( g0, g1 ), MAX ( g2, g3 ) ), MAX ( g4, g5 ) )
+                RETURN
+                    SWITCH (
+                        TRUE (),
+                        g0 = mx, "Dispatch on time",
+                        g1 = mx, "Review score",
+                        g2 = mx, "Freight ratio",
+                        g3 = mx, "Dispatch lead time",
+                        g4 = mx, "Cancellation",
+                        "Negative reviews"
+                    ) = g
+                )
+        )
+    )
+
+// MEASURE | name: Order Share | folder: Weights | format: 0.0%
+Order Share =
+SUM ( DelayMatrix[Share of Orders] )

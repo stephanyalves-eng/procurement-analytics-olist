@@ -1,0 +1,5 @@
+seller_dispatch,seller_order,outcome,outcome_order,share
+Seller late,1,Delivered late,1,0.212000
+Seller late,1,Delivered on time,2,0.788000
+Seller on time,2,Delivered late,1,0.055000
+Seller on time,2,Delivered on time,2,0.945000

@@ -2,9 +2,9 @@
 
 Spend concentration, seller dispatch performance and a supplier scorecard, built with SQL (DuckDB) and Python on 99k public marketplace orders.
 
-`SQL` `DuckDB` `Python` `pandas` `Plotly` `pytest`
+`SQL` `DuckDB` `Python` `pandas` `Plotly` `pytest` `Power BI` `DAX`
 
-**Dashboard:** [Tableau Public, link added at publication] · **Notebook:** [Kaggle](https://www.kaggle.com/code/stephanyalveseng/procurement-lens-on-olist-supplier-scorecard) · **Scorecard version:** [`scorecard-v1`](../../tree/scorecard-v1)
+**Dashboard:** [Power BI, live](https://app.powerbi.com/view?r=eyJrIjoiN2UxODU2YzQtNDk1ZS00MGEzLWJkNjItZjk4YWQ4M2RiYThhIiwidCI6ImQ2OTBkMjc5LTMyY2YtNDFhMi04NGI5LTVjYWNmNWQxZTNkOSJ9) · **Notebook:** [Kaggle](https://www.kaggle.com/code/stephanyalveseng/procurement-lens-on-olist-supplier-scorecard) · **Scorecard version:** [`scorecard-v1`](../../tree/scorecard-v1)
 
 ---
 
@@ -46,7 +46,7 @@ flowchart LR
   D --> E[Python notebooks<br/>analysis and scorecard]
   D --> F[CSV and Parquet exports]
   E --> F
-  F --> G[Tableau dashboard]
+  F --> H[Power BI dashboard<br/>scripts/export_dashboard.py]
 ```
 
 | Layer | What it does | Checked by |
@@ -123,6 +123,21 @@ When the seller dispatches late, the customer is late 3.9x as often (21.2% vs 5.
 - **Explainability:** every score decomposes into the contribution of each metric (notebook 04, section 7).
 - **Parameters** (weights, tier cuts, shrinkage, minimum orders) are exported to `data/processed/scorecard_parameters.csv`, so the dashboard reproduces the same result.
 
+## Power BI dashboard
+
+[![Olist Supplier Lens, Home page](dashboard/powerbi/screenshots/01_home.jpg)](https://app.powerbi.com/view?r=eyJrIjoiN2UxODU2YzQtNDk1ZS00MGEzLWJkNjItZjk4YWQ4M2RiYThhIiwidCI6ImQ2OTBkMjc5LTMyY2YtNDFhMi04NGI5LTVjYWNmNWQxZTNkOSJ9)
+
+**Live report:** [open in Power BI](https://app.powerbi.com/view?r=eyJrIjoiN2UxODU2YzQtNDk1ZS00MGEzLWJkNjItZjk4YWQ4M2RiYThhIiwidCI6ImQ2OTBkMjc5LTMyY2YtNDFhMi04NGI5LTVjYWNmNWQxZTNkOSJ9) (public, no sign-in).
+
+Seven pages for a monthly supplier review, built with the same generators, layout and theme as my other Power BI reports: Home, Spend & Concentration, Dispatch & Delivery, Supplier Scorecard, **Score Weights** (six sliders recompute score, tiers and the priority list), Action Matrix and Methodology. Every figure is checked against a Python reference ([`VALIDATION.md`](dashboard/powerbi/VALIDATION.md)); the design checks are in [`DESIGN_QA_CHECKLIST.md`](dashboard/powerbi/DESIGN_QA_CHECKLIST.md).
+
+```bash
+python scripts/export_dashboard.py
+python dashboard/powerbi/build_tmdl.py --data-root "<absolute path>/dashboard/data"
+```
+
+Then open `dashboard/powerbi/pbip/OlistSupplierLens.pbip` in Power BI Desktop and refresh. Screenshots of every page: [`dashboard/powerbi`](dashboard/powerbi).
+
 ## Limitations
 
 - **Marketplace, not procurement data.** Sellers are not contracted suppliers and there are no negotiated prices; the method transfers, the context is an adaptation.
@@ -148,14 +163,19 @@ Then run the notebooks in order (`02` to `04`). `python -m src.profile_data` reg
 ## Repository structure
 
 ```
+dashboard/
+  data/                   tables for the Power BI report (scripts/export_dashboard.py)
+  powerbi/                report generators, model and page specs, DAX, screenshots
 data/
   manifest.csv            source files, row counts, SHA-256
-  processed/              exports for Tableau and Hugging Face (scorecard, monthly, category)
+  processed/              exports for Power BI and Hugging Face (scorecard, monthly, category)
 docs/
   data_quality.md         measured anomalies and the cleaning decision for each
   findings.md             findings with denominators and implications
 notebooks/                02 spend concentration · 03 delivery · 04 scorecard
 reports/figures/          all charts, PNG at 2x
+scripts/
+  export_dashboard.py     writes dashboard/data from data/processed
 sql/
   00_raw/                 load as text
   01_staging/             9 views, typed and flagged
@@ -172,7 +192,6 @@ tests/                    staging and mart tests (38)
 ## Next steps
 
 - **Late-dispatch risk model.** Predict, at order level, which orders will miss the shipping limit, using only seller history known at purchase time (temporal split, no leakage). Planned for v2.
-- **Tableau dashboard** for the monthly supplier review: executive overview, ranked scorecard with adjustable weights, and the action matrix. In progress.
 - **dbt migration** of the SQL layers (the folder structure already follows staging and marts).
 
 ## License and attribution
