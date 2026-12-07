@@ -1,0 +1,74 @@
+1
+00:00:00,400 --> 00:00:04,110
+Olist is a Brazilian marketplace with about
+three thousand sellers.
+
+2
+00:00:04,150 --> 00:00:08,166
+Read as a supply base, which suppliers deserve
+action first?
+
+3
+00:00:08,866 --> 00:00:15,309
+The data is public: 99 thousand orders, with
+sellers as suppliers and item price as spend.
+
+4
+00:00:15,449 --> 00:00:20,951
+DuckDB SQL, Python and 38 tests feed a Power
+BI report.
+
+5
+00:00:21,651 --> 00:00:24,815
+18% of sellers hold 80% of spend.
+
+6
+00:00:24,855 --> 00:00:29,649
+Single-source risk is narrow: two categories,
+under 4% of spend.
+
+7
+00:00:30,350 --> 00:00:33,391
+Delivery dates hide supplier failures.
+
+8
+00:00:33,636 --> 00:00:41,432
+79% of late dispatches still arrived on time,
+so each seller is measured at the hand-off it
+
+9
+00:00:41,432 --> 00:00:42,203
+controls.
+
+10
+00:00:42,902 --> 00:00:47,692
+Six weighted metrics score 633 sellers within
+their category.
+
+11
+00:00:47,732 --> 00:00:50,854
+The ranking holds under alternative weights.
+
+12
+00:00:51,554 --> 00:00:55,419
+Crossing score with spend leaves 60 priority
+sellers.
+
+13
+00:00:55,490 --> 00:01:03,164
+Their gap is reliability, not cost: a median
+of 78% dispatched on time, against 95% for all
+
+14
+00:01:03,164 --> 00:01:04,429
+scored sellers.
+
+15
+00:01:05,329 --> 00:01:09,294
+Procurement Analytics on Olist. Signal &
+Structure.
+
+16
+00:01:09,334 --> 00:01:14,303
+The findings are associations in public data,
+not realized savings.
