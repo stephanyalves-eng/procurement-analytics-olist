@@ -1,0 +1,107 @@
+{
+  "title": "Procurement Analytics: Olist | Signal & Structure",
+  "voice_note": "Each scene is one narration take (narration/scene_<id>.mp3 with character timings); each cue is one subtitle. 'caption' overrides the subtitle text. 'hold' adds seconds at the end of a scene.",
+  "scenes": [
+    {
+      "id": "problem",
+      "cues": [
+        {
+          "id": "01",
+          "text": "Olist is a Brazilian marketplace with about three thousand sellers."
+        },
+        {
+          "id": "02",
+          "text": "Read as a supply base, which suppliers deserve action first?"
+        }
+      ]
+    },
+    {
+      "id": "method",
+      "cues": [
+        {
+          "id": "03",
+          "text": "The data is public: ninety-nine thousand orders, with sellers as suppliers and item price as spend.",
+          "caption": "The data is public: 99 thousand orders, with sellers as suppliers and item price as spend."
+        },
+        {
+          "id": "04",
+          "text": "DuckDB SQL, Python and thirty-eight tests feed a Power BI report.",
+          "caption": "DuckDB SQL, Python and 38 tests feed a Power BI report."
+        }
+      ]
+    },
+    {
+      "id": "spend",
+      "cues": [
+        {
+          "id": "05",
+          "text": "Eighteen percent of sellers hold eighty percent of spend.",
+          "caption": "18% of sellers hold 80% of spend."
+        },
+        {
+          "id": "06",
+          "text": "Single-source risk is narrow: two categories, under four percent of spend.",
+          "caption": "Single-source risk is narrow: two categories, under 4% of spend."
+        }
+      ]
+    },
+    {
+      "id": "dispatch",
+      "cues": [
+        {
+          "id": "07",
+          "text": "Delivery dates hide supplier failures."
+        },
+        {
+          "id": "08",
+          "text": "Seventy-nine percent of late dispatches still arrived on time, so each seller is measured at the hand-off it controls.",
+          "caption": "79% of late dispatches still arrived on time, so each seller is measured at the hand-off it controls."
+        }
+      ]
+    },
+    {
+      "id": "scorecard",
+      "cues": [
+        {
+          "id": "09",
+          "text": "Six weighted metrics score six hundred thirty-three sellers within their category.",
+          "caption": "Six weighted metrics score 633 sellers within their category."
+        },
+        {
+          "id": "10",
+          "text": "The ranking holds under alternative weights."
+        }
+      ]
+    },
+    {
+      "id": "action",
+      "cues": [
+        {
+          "id": "11",
+          "text": "Crossing score with spend leaves sixty priority sellers.",
+          "caption": "Crossing score with spend leaves 60 priority sellers."
+        },
+        {
+          "id": "12",
+          "text": "Their gap is reliability, not cost: a median of seventy-eight percent dispatched on time, against ninety-five for all scored sellers.",
+          "caption": "Their gap is reliability, not cost: a median of 78% dispatched on time, against 95% for all scored sellers."
+        }
+      ],
+      "hold": 0.2
+    },
+    {
+      "id": "close",
+      "cues": [
+        {
+          "id": "13",
+          "text": "Procurement Analytics on Olist. Signal and Structure.",
+          "caption": "Procurement Analytics on Olist. Signal & Structure."
+        },
+        {
+          "id": "14",
+          "text": "The findings are associations in public data, not realized savings."
+        }
+      ]
+    }
+  ]
+}
